@@ -6,6 +6,7 @@
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "bin": { "schema-lift-taint": "./dist/bin.js" },
   "files": ["dist", "README.md", "LICENSE"],
   "scripts": { "build": "tsc", "prepack": "npm run build", "test": "vitest run" },
   "keywords": ["schema", "migration", "provenance", "evals", "metrics", "data-quality"],
