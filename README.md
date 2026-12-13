@@ -141,6 +141,16 @@ The verdict is `fill-artifact` when the measured statistic held still while the 
 
 Reading it back is checked rather than trusted. The sidecar's version must match the row's stamp, it must have exactly one entry per field with none left over, and its class must agree with its reason: an entry claiming `class: "measured"` with `reason: "migration-default"` is rejected, because a filled value relabelled as measured is precisely the corruption this library exists to catch and it does not become acceptable by arriving in a well formed record.
 
+## Command line check for CI
+
+For a ladder with only `add` and `rename` ops, kept as JSON, and a JSONL export of rows:
+
+```bash
+npx schema-lift-taint coverage --ladder ladder.json --rows results.jsonl --field latencyMs --min-coverage 0.9
+```
+
+It prints measured and filled counts and coverage per field as JSON. Exit code 0 means ok, 1 means a field is under `--min-coverage`, and 2 means bad usage or input. Any line that is not JSON, or that `lift` refuses, is reported as `file:line: reason` and no coverage is printed, because a figure over the rows that happened to parse is the same kind of quiet lie. Without `--field` every field at the head version is checked. A `derive` op needs a function, so a ladder with one must be built in code.
+
 ## Known limitations
 
 **A lifted row persisted without its sidecar is unrecoverable.** If the provenance map is stripped, the plain row is a valid head-version row and reads as fully measured. Nothing in the values can distinguish it, which is the whole premise of the library, so there is no repair path. Persist with `toStorageRow`, or keep the provenance in a side table keyed by row id, and re-lift from the archived original if you lose it.
@@ -159,7 +169,7 @@ Reading it back is checked rather than trusted. The sidecar's version must match
 
 ```bash
 npm install
-npm test   # 123 tests: ladder validation, lifting, taint propagation, sidecar tampering,
+npm test   # 132 tests: ladder validation, lifting, taint propagation, sidecar tampering, the CLI,
            # and the naive migration reproduced end to end so its failures are visible
 ```
 
